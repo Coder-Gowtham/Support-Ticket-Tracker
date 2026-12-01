@@ -1,0 +1,25 @@
+# Assessment document (must not be shared)
+*.pdf
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Tools
+.claude/
+.vscode/
+.idea/
+*.log

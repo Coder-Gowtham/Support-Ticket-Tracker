@@ -1,0 +1,54 @@
+name: ticket-tracker
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Copy .env.example to .env and set a password}
+    ports:
+      # 127.0.0.1 means only this computer can connect.
+      - "127.0.0.1:14333:1433"
+    volumes:
+      # Keeps the data when the container is recreated.
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      # $$ makes the container read the password, so Compose doesn't insert it here.
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Development setup: runs the source code and restarts or reloads it after changes.
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src/TicketTracker.Api
+    command: dotnet watch --non-interactive run --no-launch-profile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Listen on all of the container's network interfaces so Docker can forward requests.
+      ASPNETCORE_URLS: http://0.0.0.0:5080
+      # The double underscore means ConnectionStrings:TicketDb.
+      ConnectionStrings__TicketDb: "Server=sqlserver,1433;Database=TicketTracker;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      # Check files regularly, because change alerts from Windows folders can be missed.
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    ports:
+      - "127.0.0.1:5080:5080"
+    volumes:
+      - ./backend:/src
+      # Keep Linux build files separate from the Windows bin and obj folders.
+      - api-bin:/src/TicketTracker.Api/bin
+      - api-obj:/src/TicketTracker.Api/obj
+      - nuget-packages:/root/.nuget/packages
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+volumes:
+  sqlserver-data:
+  api-bin:
+  api-obj:
+  nuget-packages:

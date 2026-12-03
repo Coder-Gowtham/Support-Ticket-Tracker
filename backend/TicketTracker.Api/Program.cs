@@ -23,7 +23,16 @@ builder.Services.AddControllers(options =>
 builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 // Return errors in the standard ProblemDetails format.
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    // Set the name and description shown at the top of the Swagger page.
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Info.Title = "Ticket Tracker API";
+        document.Info.Description = "Create, list, update and delete support tickets.";
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddDbContext<TicketDbContext>(options => options.UseSqlServer(connectionString));
 // Scoped: one TicketService per request, matching the DbContext it uses.
 builder.Services.AddScoped<TicketService>();
@@ -39,7 +48,14 @@ app.UseStatusCodePages();
 // Choose which URLs the API responds to.
 if (app.Environment.IsDevelopment())
 {
+    // The API description, at /openapi/v1.json.
     app.MapOpenApi();
+    // A page at /swagger that shows that description and lets you send requests.
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "Ticket Tracker API v1");
+        options.DocumentTitle = "Ticket Tracker API";
+    });
 }
 
 app.MapControllers();

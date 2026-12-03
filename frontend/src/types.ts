@@ -35,7 +35,21 @@ export interface NewTicket {
   priority: TicketPriority;
 }
 
-// The standard error body the API returns for 400, 404 and 500 responses.
+// The body sent to POST /api/auth/login and /api/auth/register.
+export interface Credentials {
+  email: string;
+  password: string;
+}
+
+// The response to a successful login or registration.
+export interface AuthResponse {
+  access_token: string;
+  // ISO 8601 date and time when the token stops working.
+  expires_at: string;
+  email: string;
+}
+
+// The standard error body the API returns for 400, 401, 404, 409 and 500 responses.
 export interface ProblemDetails {
   title?: string;
   status?: number;

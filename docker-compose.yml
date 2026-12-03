@@ -47,6 +47,28 @@ services:
       sqlserver:
         condition: service_healthy
 
+  # React frontend (Vite development server) at http://localhost:5173
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    # npm ci installs exactly the versions in package-lock.json, then Vite starts.
+    # --host 0.0.0.0 lets Docker forward requests to it.
+    command: sh -c "npm ci --no-fund --no-audit && npm run dev -- --host 0.0.0.0"
+    environment:
+      # Vite forwards /api requests here. Containers reach the API by its service name.
+      API_URL: http://api:5080
+      # Check files regularly, because change alerts from Windows folders can be missed.
+      VITE_USE_POLLING: "true"
+      npm_config_update_notifier: "false"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Keep the Linux packages in a volume, separate from the Windows folder.
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - api
+
   # Runs the automated tests with: docker compose run --rm tests
   # The "test" profile stops "docker compose up" from starting it.
   tests:
@@ -80,3 +102,4 @@ volumes:
   tests-api-obj:
   tests-bin:
   tests-obj:
+  web-node-modules:

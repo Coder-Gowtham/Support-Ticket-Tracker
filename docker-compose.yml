@@ -47,8 +47,36 @@ services:
       sqlserver:
         condition: service_healthy
 
+  # Runs the automated tests with: docker compose run --rm tests
+  # The "test" profile stops "docker compose up" from starting it.
+  tests:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    profiles: ["test"]
+    working_dir: /src
+    command: dotnet test TicketTracker.Api.Tests --logger "console;verbosity=normal"
+    environment:
+      # A separate database. The tests delete and recreate it, and refuse to run
+      # if its name doesn't end with _Tests.
+      ConnectionStrings__TicketDb: "Server=sqlserver,1433;Database=TicketTracker_Tests;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    volumes:
+      - ./backend:/src
+      # Separate build folders, so the tests don't change the running API's files.
+      - tests-api-bin:/src/TicketTracker.Api/bin
+      - tests-api-obj:/src/TicketTracker.Api/obj
+      - tests-bin:/src/TicketTracker.Api.Tests/bin
+      - tests-obj:/src/TicketTracker.Api.Tests/obj
+      - nuget-packages:/root/.nuget/packages
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
 volumes:
   sqlserver-data:
   api-bin:
   api-obj:
   nuget-packages:
+  tests-api-bin:
+  tests-api-obj:
+  tests-bin:
+  tests-obj:

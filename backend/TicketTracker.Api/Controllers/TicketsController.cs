@@ -8,9 +8,9 @@ using TicketTracker.Api.Services;
 namespace TicketTracker.Api.Controllers;
 
 // [ApiController] validates input automatically and returns 400 with the errors.
+// Errors use the application/problem+json content type, so there is no [Produces] attribute forcing application/json.
 [ApiController]
 [Route("api/tickets")]
-[Produces("application/json")]
 public class TicketsController : ControllerBase
 {
     private readonly TicketService _tickets;
@@ -23,7 +23,7 @@ public class TicketsController : ControllerBase
     // GET /api/tickets?status=open&search=login&page=1&page_size=20
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<PagedResponse<TicketResponse>>> List(
         [FromQuery] string? status,
         [FromQuery, StringLength(120, ErrorMessage = "Search must be 120 characters or fewer.")] string? search,
@@ -57,7 +57,7 @@ public class TicketsController : ControllerBase
     // GET /api/tickets/5. ":int" means this route only matches whole numbers.
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<TicketResponse>> Get(int id, CancellationToken cancellationToken)
     {
         var ticket = await _tickets.GetAsync(id, cancellationToken);
@@ -72,7 +72,7 @@ public class TicketsController : ControllerBase
     // POST /api/tickets. The JSON body becomes a SaveTicketRequest.
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<ActionResult<TicketResponse>> Create(
         SaveTicketRequest request, CancellationToken cancellationToken)
     {
@@ -84,8 +84,8 @@ public class TicketsController : ControllerBase
     // PUT /api/tickets/5 replaces the title, description and priority.
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<TicketResponse>> Update(
         int id, SaveTicketRequest request, CancellationToken cancellationToken)
     {
@@ -101,8 +101,8 @@ public class TicketsController : ControllerBase
     // PATCH /api/tickets/5/status changes only the status.
     [HttpPatch("{id:int}/status")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<ActionResult<TicketResponse>> UpdateStatus(
         int id, UpdateTicketStatusRequest request, CancellationToken cancellationToken)
     {
@@ -118,7 +118,7 @@ public class TicketsController : ControllerBase
     // DELETE /api/tickets/5 returns 204 No Content when it works.
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         if (!await _tickets.DeleteAsync(id, cancellationToken))

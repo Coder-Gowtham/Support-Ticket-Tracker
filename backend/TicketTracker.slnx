@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="TicketTracker.Api.Tests/TicketTracker.Api.Tests.csproj" />
   <Project Path="TicketTracker.Api/TicketTracker.Api.csproj" />
 </Solution>

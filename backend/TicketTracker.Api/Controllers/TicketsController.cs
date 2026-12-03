@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TicketTracker.Api.Data;
 using TicketTracker.Api.Dtos;
@@ -9,7 +10,9 @@ namespace TicketTracker.Api.Controllers;
 
 // [ApiController] validates input automatically and returns 400 with the errors.
 // Errors use the application/problem+json content type, so there is no [Produces] attribute forcing application/json.
+// [Authorize]: every route here needs a valid token, otherwise the API returns 401.
 [ApiController]
+[Authorize]
 [Route("api/tickets")]
 public class TicketsController : ControllerBase
 {

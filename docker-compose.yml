@@ -32,6 +32,8 @@ services:
       ASPNETCORE_URLS: http://0.0.0.0:5080
       # The double underscore means ConnectionStrings:TicketDb.
       ConnectionStrings__TicketDb: "Server=sqlserver,1433;Database=TicketTracker;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      # The secret that signs login tokens. The double underscore means Jwt:Key.
+      Jwt__Key: ${JWT_SIGNING_KEY:?Add JWT_SIGNING_KEY to .env, as shown in .env.example}
       # Check files regularly, because change alerts from Windows folders can be missed.
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"

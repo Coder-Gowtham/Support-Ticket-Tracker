@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,23 +11,20 @@ using TicketTracker.Api.Models;
 namespace TicketTracker.Api.Tests;
 
 // Each test sends real HTTP requests to the API, which uses the SQL Server test database.
-public class TicketsApiTests : IClassFixture<TicketApiFactory>, IAsyncLifetime
+[Collection("Api")]
+public class TicketsApiTests : IAsyncLifetime
 {
-    // The JSON format the API uses: names such as "created_at" and enum values such as "in_progress".
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower) }
-    };
+    private static readonly JsonSerializerOptions Json = TestJson.Options;
 
     private readonly TicketApiFactory _factory;
     private readonly HttpClient _client;
 
-    // xUnit creates a new instance of this class for every test, passing in the shared factory.
+    // xUnit creates a new instance of this class for every test, passing in the shared factory from the collection.
     public TicketsApiTests(TicketApiFactory factory)
     {
         _factory = factory;
-        _client = factory.CreateClient();
+        // Ticket routes need a token, so these tests use the logged-in test user.
+        _client = factory.CreateLoggedInClient();
     }
 
     // Runs before each test, so every test starts with no tickets.

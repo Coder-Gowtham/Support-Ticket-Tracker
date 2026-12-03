@@ -13,13 +13,30 @@ public static class TicketEnumText
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown ticket status.")
     };
 
-    public static TicketStatus ToStatus(string text) => text switch
+    public static TicketStatus ToStatus(string text) =>
+        TryParseStatus(text, out var status)
+            ? status
+            : throw new ArgumentOutOfRangeException(nameof(text), text, "Unknown ticket status.");
+
+    // Returns false instead of throwing, for checking user input such as ?status=...
+    public static bool TryParseStatus(string? text, out TicketStatus status)
     {
-        "open" => TicketStatus.Open,
-        "in_progress" => TicketStatus.InProgress,
-        "closed" => TicketStatus.Closed,
-        _ => throw new ArgumentOutOfRangeException(nameof(text), text, "Unknown ticket status.")
-    };
+        switch (text)
+        {
+            case "open":
+                status = TicketStatus.Open;
+                return true;
+            case "in_progress":
+                status = TicketStatus.InProgress;
+                return true;
+            case "closed":
+                status = TicketStatus.Closed;
+                return true;
+            default:
+                status = default;
+                return false;
+        }
+    }
 
     public static string FromPriority(TicketPriority priority) => priority switch
     {

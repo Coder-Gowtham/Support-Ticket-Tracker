@@ -301,7 +301,7 @@ So:
 
 ## Bonus: LLM-suggested priority and summary
 
-### Answer (10 lines)
+### Answer
 
 1. **Principle:** the LLM is a helpful assistant, not a dependency. If it is slow, wrong, costly or down, tickets still work exactly as before.
 2. **Where:** on the server, in a background job queued after the ticket is saved. The API key never reaches the browser, and creating a ticket never waits for the model.

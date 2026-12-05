@@ -98,7 +98,8 @@ function TicketItem({ ticket, onChangeStatus, onDelete }: TicketItemProps) {
   }
 
   return (
-    <li className="ticket">
+    // The status-... class gives each box a light colour for its status (see styles.css).
+    <li className={`ticket status-${ticket.status}`}>
       <div className="ticket-header">
         <h3>{ticket.title}</h3>
         <span className={`badge priority-${ticket.priority}`}>{PRIORITY_LABELS[ticket.priority]} priority</span>

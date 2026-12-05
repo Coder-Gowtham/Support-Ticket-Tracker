@@ -263,6 +263,26 @@ button.danger {
   gap: 0.5rem;
 }
 
+/* Light colours per status, matching the summary bars: blue for open, amber for in progress, green for closed.
+   The thicker left edge keeps the status easy to tell apart, and the status menu still shows it in words. */
+.ticket.status-open {
+  background: #f1f5fd;
+  border-color: #c9d7f3;
+  border-left: 4px solid var(--accent);
+}
+
+.ticket.status-in_progress {
+  background: #fff8ea;
+  border-color: #f0dcb4;
+  border-left: 4px solid #c27c0e;
+}
+
+.ticket.status-closed {
+  background: #eef7f1;
+  border-color: #c5e3cf;
+  border-left: 4px solid var(--success);
+}
+
 .ticket-header {
   display: flex;
   flex-wrap: wrap;

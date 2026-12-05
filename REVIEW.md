@@ -36,6 +36,11 @@ Severity scale:
 
 ### Rewritten version
 
+> **Note:** the rewrite is **`OrdersController.cs`**. The other two files support it:
+>
+> - **`Program.cs`** is included because several fixes can't be made inside the controller. These are reading the connection string from configuration instead of code (problem 2), registering the `DbContext` for dependency injection (problem 10), registering `IHttpClientFactory` with a timeout (problems 6 and 8), and turning on authentication and authorization (problem 4).
+> - **`TaxClient.cs`** is a design choice, not a requirement. It keeps the controller focused on HTTP, keeps the culture-safe parsing in one place, and lets tests replace the tax service through `ITaxClient`. The controller could instead use `IHttpClientFactory` directly.
+
 This code compiles with .NET 10 and EF Core 10, with warnings treated as errors. `Order` and `ShopDbContext` are minimal stand-ins, because the sample doesn't show them.
 
 **`Program.cs`**
